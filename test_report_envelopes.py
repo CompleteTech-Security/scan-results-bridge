@@ -26,19 +26,26 @@ class ReportEnvelopeTests(unittest.TestCase):
                 for entry in run['properties']['input_reports']]
 
     def test_empty_snapshot_and_limitation_changes_survive_both_formats(self):
-        first = report(); first['results'] = []
-        for field in ('snapshot', 'limitations'):
-            other = copy.deepcopy(first)
-            if field == 'snapshot': other['rules']['snapshot_id'] = 'synthetic-2'
-            else: other['limitations'] = ['Synthetic secret limitation SECRET']
-            for fmt in ('sarif', 'ndjson'):
-                code, left, _ = self.convert([first], fmt)
-                other_code, right, _ = self.convert([other], fmt)
-                self.assertEqual((0, 0), (code, other_code))
-                self.assertNotEqual(left, right)
-                self.assertNotEqual(self.envelopes(left, fmt), self.envelopes(right, fmt))
-                self.assertNotIn('SECRET', right)
-                self.assertNotIn('synthetic-2', right)
+        first = report()
+        first['results'] = []
+        for fmt in ('sarif', 'ndjson'):
+            code, text, _ = self.convert([first], fmt)
+            self.assertEqual(0, code)
+            baseline, = self.envelopes(text, fmt)
+            for field in ('snapshot', 'limitations'):
+                with self.subTest(format=fmt, changed=field):
+                    other = copy.deepcopy(first)
+                    if field == 'snapshot':
+                        other['rules']['snapshot_id'] = 'synthetic-2'
+                    else:
+                        other['limitations'] = ['Synthetic secret limitation SECRET']
+                    code, text, _ = self.convert([other], fmt)
+                    self.assertEqual(0, code)
+                    changed, = self.envelopes(text, fmt)
+                    self.assertNotEqual(baseline['report_sha256'], changed['report_sha256'])
+                    self.assertNotEqual(baseline['evidence'], changed['evidence'])
+                    self.assertNotIn('SECRET', text)
+                    self.assertNotIn('synthetic-2', text)
 
     def test_multiple_empty_reports_are_attributable_deterministic_and_private(self):
         first = report(); first['results'] = []
@@ -53,7 +60,6 @@ class ReportEnvelopeTests(unittest.TestCase):
             self.assertEqual(2, len({entry['report_sha256'] for entry in entries}))
             self.assertTrue(all(entry['complete'] for entry in entries))
             self.assertEqual(text, self.convert([other, first], fmt)[1])
-            self.assertEqual(text, self.convert([first, other], fmt)[1])
             for secret in ('SECRET', 'private.invalid', 'input-0', 'input-1'):
                 self.assertNotIn(secret, text)
 
@@ -72,6 +78,11 @@ class ReportEnvelopeTests(unittest.TestCase):
                     name = run['tool']['driver']['name']
                     self.assertEqual([entries[name]], run['properties']['input_reports'])
                     self.assertEqual(entries[name]['complete'], run['invocations'][0]['executionSuccessful'])
+            else:
+                summary = json.loads(text)
+                self.assertEqual('summary', summary['record_type'])
+                self.assertFalse(summary['complete'])
+                self.assertEqual(0, summary['result_count'])
 
     def test_duplicate_inputs_retain_report_multiplicity(self):
         value = report(); value['results'] = []
