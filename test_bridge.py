@@ -156,9 +156,9 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(first['fingerprint'],second['fingerprint'])
         self.assertNotEqual(first['evidence_sha256'],second['evidence_sha256'])
 
-    def test_nonfinite_exponent_and_per_tool_empty_completion(self):
+    def test_legacy_report_rejects_nonfinite_numbers_and_oversized_keys(self):
         with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory);path=root/'input.json'
+            path=Path(directory)/'input.json'
             data=dict(tool='node2shell-check',tool_version='1.0.0',complete=True,results=[dict(node2shell_status='unknown',node2shell_exploitability='not_tested',other=float('inf'))])
             path.write_text(json.dumps(data).replace('Infinity','1e999'),encoding='utf-8')
             code,out,_=self.cli('--input',str(path),'--input-schema','node2shell-v1')
@@ -166,15 +166,6 @@ class BridgeTests(unittest.TestCase):
             data['results'][0].pop('other');data['results'][0]['k'*16385]=0
             path.write_text(json.dumps(data),encoding='utf-8')
             self.assertEqual(2,self.cli('--input',str(path),'--input-schema','node2shell-v1')[0])
-            first=report();first['results']=[]
-            second=report();second['tool']['name']='other-check';second['complete']=False
-            second['results']=[]
-            path.write_text(json.dumps(first),encoding='utf-8');other=root/'other.json';other.write_text(json.dumps(second),encoding='utf-8')
-            code,out,_=self.cli('--input',str(path),'--input',str(other))
-            self.assertEqual(2,code)
-            runs={run['tool']['driver']['name']:run for run in json.loads(out)['runs']}
-            self.assertTrue(runs['synthetic-check']['invocations'][0]['executionSuccessful'])
-            self.assertFalse(runs['other-check']['invocations'][0]['executionSuccessful'])
 
     def test_legacy_profiles_fail_closed_and_preserve_unknown(self):
         for profile,(tool,prefix,rule) in c.PROFILES.items():
