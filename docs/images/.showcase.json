@@ -1,0 +1,18 @@
+{
+ "outputs": {
+  "card.svg": {
+   "bytes": 22028,
+   "fingerprint": "138bcea547e949d95b914b9da9e1c2fa144403cc24926425cf414b63ee44957b",
+   "repository_id": 1433706378,
+   "sha256": "b542e0e9366c3638535c4a3249b71e2ce1d5c1c9e680f193c69adacd20f23b66",
+   "staged_description": {
+    "live_description_sha256": "3525d9c717e1eb21bc1379d144407c72ed0027b5ed070be27d67a342e3602716",
+    "sha256": "96f35de1bb47a5036497003d599c81b4d99bbc100de9df830197095798a67e49",
+    "text": "Convert offline security reports to SARIF and NDJSON with the CompleteTech LLC tool."
+   }
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
