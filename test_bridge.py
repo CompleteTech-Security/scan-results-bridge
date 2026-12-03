@@ -123,12 +123,29 @@ class BridgeTests(unittest.TestCase):
             result=subprocess.run([sys.executable,str(executable),'--input',str(path)],capture_output=True,text=True)
             self.assertEqual(0,result.returncode);self.assertEqual('2.1.0',json.loads(result.stdout)['version'])
 
-    def test_malformed_bounds_and_duplicate_keys_reject_before_output(self):
+    def test_json_bounds_reject_otherwise_valid_reports_before_output(self):
+        row = dict(node2shell_status='unknown', node2shell_exploitability='not_tested', detail=None)
+        valid = json.dumps(dict(tool='node2shell-check', tool_version='1.0.0', complete=True, results=[row]))
+        cases = {
+            'duplicate key': valid.replace('"complete": true', '"complete": false, "complete": true'),
+            'NaN constant': valid.replace('null', 'NaN'),
+            'overflowing number': valid.replace('null', '1e999'),
+            'nested evidence': valid.replace('null', '[' * 41 + 'null' + ']' * 41),
+            'oversized evidence key': valid.replace('"detail"', json.dumps('k' * 16385)),
+            'file byte limit': valid.ljust(4 * 1024**2 + 1),
+        }
         with tempfile.TemporaryDirectory() as directory:
-            path=Path(directory)/'input.json'
-            for text in ('{"complete":true,"complete":false}','{"complete":NaN}', '['*60+'0'+']'*60):
-                path.write_text(text,encoding='utf-8');code,out,_=self.cli('--input',str(path));self.assertEqual((2,''),(code,out))
-            path.write_bytes(b' '*(4*1024**2+1));self.assertEqual(2,self.cli('--input',str(path))[0])
+            path = Path(directory) / 'report.json'
+            args = ('--input', str(path), '--input-schema', 'node2shell-v1')
+            path.write_text(valid, encoding='utf-8')
+            code, out, err = self.cli(*args)
+            self.assertEqual((0, ''), (code, err))
+            self.assertEqual('2.1.0', json.loads(out)['version'])
+            for label, text in cases.items():
+                with self.subTest(boundary=label):
+                    path.write_text(text, encoding='utf-8')
+                    code, out, _ = self.cli(*args)
+                    self.assertEqual((2, ''), (code, out))
 
     def test_canonical_versions_sources_ids_and_fingerprint_updates(self):
         value=report();first=c.normalize(value,'contract-v1.0')[0]
@@ -155,17 +172,6 @@ class BridgeTests(unittest.TestCase):
         first=c.normalize(value,'contract-v1.0')[0];second=c.normalize(other,'contract-v1.0')[0]
         self.assertEqual(first['fingerprint'],second['fingerprint'])
         self.assertNotEqual(first['evidence_sha256'],second['evidence_sha256'])
-
-    def test_legacy_report_rejects_nonfinite_numbers_and_oversized_keys(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path=Path(directory)/'input.json'
-            data=dict(tool='node2shell-check',tool_version='1.0.0',complete=True,results=[dict(node2shell_status='unknown',node2shell_exploitability='not_tested',other=float('inf'))])
-            path.write_text(json.dumps(data).replace('Infinity','1e999'),encoding='utf-8')
-            code,out,_=self.cli('--input',str(path),'--input-schema','node2shell-v1')
-            self.assertEqual((2,''),(code,out))
-            data['results'][0].pop('other');data['results'][0]['k'*16385]=0
-            path.write_text(json.dumps(data),encoding='utf-8')
-            self.assertEqual(2,self.cli('--input',str(path),'--input-schema','node2shell-v1')[0])
 
     def test_legacy_profiles_fail_closed_and_preserve_unknown(self):
         for profile,(tool,prefix,rule) in c.PROFILES.items():
