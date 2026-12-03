@@ -45,6 +45,13 @@ the installed packages.
   `WorkersAIFluxSTT` and `WorkersAITTS`. Return the reply string or stream
   from `onTurn()` and pass `context.signal` to the model call.
   [Cloudflare voice guide](https://developers.cloudflare.com/agents/agent-class/communication-channels/voice/)
+- In React voice clients, import `useVoiceAgent` from `agents/voice/react`.
+  Use the hook's `status` to render call state and `startCall()` and
+  `endCall()` for call controls.
+- For inference during local development of a Worker that uses Workers AI,
+  configure its `AI` binding as a remote binding in Wrangler and use an
+  authorized Cloudflare account. Use a mock for offline tests.
+  [Cloudflare local development](https://developers.cloudflare.com/workers/local-development/#recommended-remote-bindings)
 - In a Vite configuration, import the decorator plugin as a default import
   with `import agents from "agents/vite"`. Put `agents()` before the React
   and Cloudflare plugins in the plugin list.
