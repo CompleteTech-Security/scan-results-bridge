@@ -45,3 +45,7 @@ the installed packages.
   `WorkersAIFluxSTT` and `WorkersAITTS`. Return the reply string or stream
   from `onTurn()` and pass `context.signal` to the model call.
   [Cloudflare voice guide](https://developers.cloudflare.com/agents/agent-class/communication-channels/voice/)
+- In a Vite configuration, import the decorator plugin as a default import
+  with `import agents from "agents/vite"`. Put `agents()` before the React
+  and Cloudflare plugins in the plugin list.
+  [Cloudflare Vite configuration](https://github.com/cloudflare/agents/blob/main/docs/agents/configuration.md#vite-configuration)
