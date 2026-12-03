@@ -91,8 +91,30 @@ class BridgeTests(unittest.TestCase):
         for key,item in [('exploitability','confirmed'),('status','safe')]:
             value=report();value['results'][0][key]=item
             with self.assertRaises(ValueError):c.normalize(value,'contract-v1.0')
-        value=report();value['results'][0]['status']='likely_exposed'
-        with self.assertRaises(ValueError):c.normalize(value,'contract-v1.0')
+        value = report('potentially_affected')
+        result = value['results'][0]
+        result['status'] = 'likely_exposed'
+        result['evidence'].extend([
+            dict(id='config', kind='configuration', state='present', detail='Synthetic configuration'),
+            dict(id='reachable', kind='reachability', state='present', detail='Synthetic observation'),
+        ])
+        result['preconditions'] = [dict(id='configured', state='present', evidence_ids=['config'])]
+        reachability = {**result['reachability'], 'state': 'metadata_observed',
+                        'authorized': True, 'evidence_ids': ['reachable']}
+        result['reachability'] = reachability
+        row, = c.normalize(value, 'contract-v1.0')
+        self.assertEqual(('likely_exposed', 'not_tested'), (row['status'], row['exploitability']))
+
+        for label, key, replacement in (
+            ('unknown version', 'version_assessment', 'unknown'),
+            ('no preconditions', 'preconditions', []),
+            ('without authorization', 'reachability', {**reachability, 'authorized': False}),
+            ('different asset', 'reachability', {**reachability, 'asset_id': 'other-asset'}),
+        ):
+            invalid = copy.deepcopy(value)
+            invalid['results'][0][key] = replacement
+            with self.subTest(requirement=label), self.assertRaises(c.ContractError):
+                c.normalize(invalid, 'contract-v1.0')
         for path in ('/tmp/file','../file','C:/file','x\\y','x//y','https://private.invalid'):
             self.assertIsNone(c.source_location(path,1))
         self.assertIsNone(c.source_location('src/file',True))
@@ -174,7 +196,15 @@ class BridgeTests(unittest.TestCase):
         self.assertNotEqual(first['evidence_sha256'],second['evidence_sha256'])
 
     def test_legacy_profiles_fail_closed_and_preserve_unknown(self):
-        for profile,(tool,prefix,rule) in c.PROFILES.items():
+        profiles = {
+            'node2shell-v1': ('node2shell-check', 'node2shell_', 'CVE-2026-111497'),
+            'copyescape-v1.1': ('copyescape-check', 'copyescape_', 'CVE-2026-17106'),
+            'vm2-v1.1': ('vm2-nesting-check', '', 'CVE-2026-92935'),
+            'simplegit-v1.1': ('simplegit-rce-check', '', 'CVE-2026-102826'),
+            'atlassian-v1': ('atlassian-cve-2026-21589-check', '', 'CVE-2026-21589'),
+            'flowise-v1': ('flowise-cve-2026-69254-check', '', 'CVE-2026-69254'),
+        }
+        for profile, (tool, prefix, rule) in profiles.items():
             value=dict(tool=tool,tool_version='1.0.0',complete=True,results=[{prefix+'status':'unknown',prefix+'exploitability':'not_tested','label':'private'}])
             if profile == 'flowise-v1': value['results'][0]['version_status'] = value['results'][0].pop('status')
             if profile.endswith('v1.1'):value['schema_version' if profile=='copyescape-v1.1' else 'report_schema_version']='1.1'
