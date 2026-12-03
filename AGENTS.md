@@ -39,3 +39,9 @@ the installed packages.
 - Manage the chat input locally and submit the user message with
   `useAgentChat().sendMessage()` from `@cloudflare/ai-chat/react`.
   [Cloudflare chat client example](https://github.com/cloudflare/agents/blob/93a9d6f5b982faf48ba378f4019ed18a43735134/packages/ai-chat/README.md#client)
+- For voice development with current SDK packages, import the voice mixin
+  and built-in providers from `agents/voice`. Initialize Workers AI
+  providers with `this.env.AI`. For conversational `withVoice`, use
+  `WorkersAIFluxSTT` and `WorkersAITTS`. Return the reply string or stream
+  from `onTurn()` and pass `context.signal` to the model call.
+  [Cloudflare voice guide](https://developers.cloudflare.com/agents/agent-class/communication-channels/voice/)
