@@ -11,9 +11,25 @@ review and exact-head hosted CI before merge. Never terminate or shut down WSL.
 
 ## Cloudflare Agents SDK
 
-Use the project-local skill for agent development. Follow the
-[SDK compatibility guide](https://github.com/CompleteTech-Skills/github-repo-sync/blob/e84a07c6672570dac2adde7745bd81c50866e52a/tools/github-code-mode/README.md#cloudflare-sdk-examples)
-before adapting the pinned Worker's examples. It covers routing, chat agents,
-checkpoints, callable methods, observability, tool inputs, and webhook bodies.
-Use the shared read-only GitHub Code Mode runner for repository inspection.
-Keep this repository's Python entry point standalone and offline.
+Use the project-local skill for agent development and the shared read-only
+GitHub Code Mode runner for repository inspection. Keep this repository's
+Python entry point standalone and offline.
+
+When adapting the pinned SDK examples, apply these compatibility rules for
+the installed packages.
+
+- Await `routeAgentRequest()` before using a fallback response. Await
+  `getAgentByName()` before invoking a method or forwarding a request.
+- Use a route prefix such as `api/agents`. If you set the client's
+  `basePath`, include the Agent binding and instance in the complete path.
+- Extend `AIChatAgent` from `@cloudflare/ai-chat` for examples that use
+  `onChatMessage()` or stored chat messages.
+- Persist checkpoints with `ctx.stash(data)`. Read `ctx.snapshot` in
+  `onFiberRecovered()` and check whether a snapshot exists.
+- Read the map returned by `getCallableMethods()` inside the Agent. Expose
+  any operation needed by the client through an authorized `@callable` method.
+- Pass keys such as `state` to the observability subscription helper. The
+  helper supplies the diagnostics channel prefix.
+- Use `inputSchema` for tool definitions with AI SDK 5 and later.
+- Read the raw webhook body once and use the same data for signature
+  verification and parsing.
