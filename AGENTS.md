@@ -56,3 +56,13 @@ the installed packages.
   with `import agents from "agents/vite"`. Put `agents()` before the React
   and Cloudflare plugins in the plugin list.
   [Cloudflare Vite configuration](https://github.com/cloudflare/agents/blob/main/docs/agents/configuration.md#vite-configuration)
+- Await `this.subAgent(Child, name)` before calling the child. For Think's
+  `chat()`, supply a `StreamCallback` with `onStart`, `onEvent`,
+  `onDone`, and `onError` handlers.
+  [Cloudflare Think callbacks](https://github.com/cloudflare/agents/blob/main/docs/think/sub-agents.md#streamcallback)
+- When using legacy `createBrowserTools()` from `agents/browser/ai`,
+  pass the durable Agent's `ctx` and export `CodemodeRuntime` from
+  `agents/browser` in the Worker entry point. The Code Mode Vite plugin
+  can supply that export. For new integrations follow the current Browser
+  guide.
+  [Cloudflare browser configuration](https://developers.cloudflare.com/agents/tools/browser/#legacy-browser-tools)
