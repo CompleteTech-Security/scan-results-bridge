@@ -33,3 +33,9 @@ the installed packages.
 - Use `inputSchema` for tool definitions with AI SDK 5 and later.
 - Read the raw webhook body once and use the same data for signature
   verification and parsing.
+- Pass the parsed header array from PostalMime to `isAutoReplyEmail()`.
+  `AgentEmail.headers` is a Fetch `Headers` object.
+  [Cloudflare email example](https://developers.cloudflare.com/agents/examples/email-agent/#detecting-auto-reply-emails)
+- Manage the chat input locally and submit the user message with
+  `useAgentChat().sendMessage()` from `@cloudflare/ai-chat/react`.
+  [Cloudflare chat client example](https://github.com/cloudflare/agents/blob/93a9d6f5b982faf48ba378f4019ed18a43735134/packages/ai-chat/README.md#client)
