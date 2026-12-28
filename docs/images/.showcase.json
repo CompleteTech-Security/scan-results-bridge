@@ -1,0 +1,151 @@
+{
+ "config_sha256": "9372e1d3d308adcf6d38edd4a30699f9ff8e768ce924a3eee25d11e67a0385b2",
+ "evidence": {
+  "config_sha256": "9372e1d3d308adcf6d38edd4a30699f9ff8e768ce924a3eee25d11e67a0385b2",
+  "inputs": {
+   "description": "Convert CompleteTech LLC security checker reports to SARIF or NDJSON offline, hashing private details by default.",
+   "icon_sha256": "361790a899dbc39b845eb822c10a8dd0dcb2c8a6e8b5001cfb0e7cf89bfe692d",
+   "language": "Python",
+   "license": "AGPL-3.0",
+   "override_sha256": "159617bab51934111be927c2f4886a865d780bd565745ad4abc0b995c21a270f",
+   "owner": "CompleteTech-Security",
+   "repo": "scan-results-bridge",
+   "topics": [
+    "cli",
+    "data-privacy",
+    "ndjson",
+    "offline",
+    "python",
+    "reporting",
+    "sarif",
+    "security",
+    "security-audit",
+    "security-tools"
+   ],
+   "type": "security-check",
+   "visibility": "public"
+  },
+  "missing": [],
+  "outputs": {
+   "README.md": {
+    "sha256": "b7d315567a0b32854757e3db95cd03c2a51e08c44f254fe22b75c57599626ba8"
+   },
+   "docs/images/banner.png": {
+    "sha256": "d10941a1fa0bc1ea926625bce269b36109aca5ad9f0f54b6403d3fd0252f228d"
+   },
+   "docs/images/card.svg": {
+    "sha256": "781c1765353442f70a14230cf6617c28ed2133b2b85f2af7e4a194cbbc2d9a52"
+   },
+   "docs/images/overview-light.png": {
+    "sha256": "1b38eaf0f1ed9823d8a64e170016cbdff523ec1c82753bb475f1a5d8357e0496"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "0b2d349e4c973104f589134188c08697abc534c1c938af5745edc9aa333984ce",
+ "inputs": {
+  "description": "Convert CompleteTech LLC security checker reports to SARIF or NDJSON offline, hashing private details by default.",
+  "icon_sha256": "361790a899dbc39b845eb822c10a8dd0dcb2c8a6e8b5001cfb0e7cf89bfe692d",
+  "language": "Python",
+  "license": "AGPL-3.0",
+  "override_sha256": "159617bab51934111be927c2f4886a865d780bd565745ad4abc0b995c21a270f",
+  "owner": "CompleteTech-Security",
+  "repo": "scan-results-bridge",
+  "topics": [
+   "cli",
+   "data-privacy",
+   "ndjson",
+   "offline",
+   "python",
+   "reporting",
+   "sarif",
+   "security",
+   "security-audit",
+   "security-tools"
+  ],
+  "type": "security-check",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 185338,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      201.5,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "SARIF and NDJSON"
+    },
+    {
+     "box": [
+      733.5,
+      243.0,
+      96.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "meta",
+     "text": "Python"
+    },
+    {
+     "box": [
+      841.6,
+      243.0,
+      254.3,
+      38
+     ],
+     "kind": "attr",
+     "source": "license",
+     "text": "AGPL-3.0 or commercial"
+    }
+   ],
+   "fingerprint": "0b2d349e4c973104f589134188c08697abc534c1c938af5745edc9aa333984ce",
+   "icon_source": "repo",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1433706378,
+   "scale": 2,
+   "sha256": "d10941a1fa0bc1ea926625bce269b36109aca5ad9f0f54b6403d3fd0252f228d"
+  },
+  "card.svg": {
+   "bytes": 24697,
+   "fingerprint": "0b2d349e4c973104f589134188c08697abc534c1c938af5745edc9aa333984ce",
+   "repository_id": 1433706378,
+   "sha256": "781c1765353442f70a14230cf6617c28ed2133b2b85f2af7e4a194cbbc2d9a52"
+  }
+ },
+ "provenance": {
+  "fingerprint": "0b2d349e4c973104f589134188c08697abc534c1c938af5745edc9aa333984ce",
+  "first_run_at": "2026-12-28T23:03:20Z",
+  "last_changed_at": "2026-12-28T23:03:20Z",
+  "last_run_at": "2026-12-28T23:03:20Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 1,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "docs/images/overview-light.png"
+  ],
+  "target": {
+   "id": "CompleteTech-Security/scan-results-bridge",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}

@@ -1,0 +1,5 @@
+for: CompleteTech-Security/scan-results-bridge
+subtitle: Checker reports to SARIF or NDJSON, offline
+chips:
+  key:
+  - SARIF and NDJSON
